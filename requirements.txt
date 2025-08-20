@@ -1,0 +1,5 @@
+matplotlib
+sqlalchemy
+rapidfuzz
+dotenv
+requests

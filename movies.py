@@ -1,7 +1,7 @@
 import sys
 import random
 import matplotlib.pyplot as mpl
-import movie_storage_sql as storage
+from movie_storage import movie_storage_sql as storage
 
 
 def enter_movie_name():
@@ -329,8 +329,12 @@ def create_and_save_rating_histogram():
 def generate_movie_grid():
     """ Generates HTML code to display each movie at the website """
     movies = storage.list_movies()
+    movies_sorted = sorted(movies,
+                           key=lambda x: x["rating"] if isinstance(x['rating'], (int, float, str))
+                                and str(x['rating']).replace(".", "", 1).isdigit() else 0,
+                           reverse=True)
     movie_grid_html = ""
-    for movie in movies:
+    for movie in movies_sorted:
         if movie['poster_url'] == "N/A" or movie['poster_url'] == "" or movie['poster_url'] is None:
             movie['poster_url'] = "https://upload.wikimedia.org/wikipedia/commons/6/65/No-Image-Placeholder.svg"
         movie_grid_html += (f'<li>\n\t<div class="movie">\n'
@@ -338,6 +342,7 @@ def generate_movie_grid():
                             f'\t\t\tsrc="{movie['poster_url']}"/>\n'
                             f'\t\t<div class="movie-title">{movie['title']}</div>\n'
                             f'\t\t<div class="movie-year">{movie['year']}</div>\n'
+                            f'\t\t<div class="movie-rating">rating: {movie['rating']}</div>\n'
                             f'\t\t</div>\n\t</li>\n\n')
     return movie_grid_html
 
@@ -356,7 +361,7 @@ def write_new_html_file(file_path, content):
 
 def generate_website():
     """ Generates the website based on available information about all movies in the list """
-    original_html_content = load_data_from_html('template_movie_grid.html')
+    original_html_content = load_data_from_html('static/template_movie_grid.html')
     movie_grid = generate_movie_grid()
     updated_html_content = original_html_content.replace("__TEMPLATE_MOVIE_GRID__", movie_grid)
     write_new_html_file('index.html', updated_html_content)
@@ -378,20 +383,3 @@ menu_functions = {
     11: create_and_save_rating_histogram,
     12: generate_website
 }
-
-
-def main():
-    while True:
-        choice = main_menu()
-        try:
-            menu_functions[choice]()
-        except KeyError:
-            print("Invalid choice. Program expects a number from 0 to 12")
-            continue
-
-        input("\nPress enter to continue ")
-        continue
-
-
-if __name__ == "__main__":
-    main()

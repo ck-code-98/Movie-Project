@@ -5,11 +5,11 @@ import requests
 import os
 
 # Get API Key
-load_dotenv()
+load_dotenv(dotenv_path="config/.env")
 API_KEY = os.getenv("API_KEY")
 
 # Define Database URL
-DB_URL_SQL = "sqlite:///movies.db"
+DB_URL_SQL = "sqlite:///data/movies.db"
 API_URL_BASE = "http://www.omdbapi.com/"
 
 # Create the engine / Access database
